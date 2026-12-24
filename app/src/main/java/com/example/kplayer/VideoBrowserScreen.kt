@@ -170,7 +170,7 @@ fun VideoBrowserScreen(
                             )
                         },
                         supportingContent = {
-                            Text("${video.folderName} • ${formatDuration(video.durationMs)}")
+                            Text("${video.folderName} • ${formatBrowserDuration(video.durationMs)}")
                         },
                         modifier = Modifier.clickable { onVideoClick(video) }
                     )
@@ -181,7 +181,7 @@ fun VideoBrowserScreen(
     }
 }
 
-private fun formatDuration(durationMs: Long): String {
+private fun formatBrowserDuration(durationMs: Long): String {
     val totalSec = (durationMs / 1000).coerceAtLeast(0)
     val hours = totalSec / 3600
     val minutes = (totalSec % 3600) / 60
