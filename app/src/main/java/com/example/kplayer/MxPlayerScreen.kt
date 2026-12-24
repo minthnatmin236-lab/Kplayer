@@ -2,6 +2,7 @@ package com.example.kplayer
 
 import android.app.Activity
 import android.content.Context
+import android.content.pm.ActivityInfo
 import android.media.AudioManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -19,6 +20,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -60,6 +62,7 @@ fun MxPlayerScreen(
     var isLocked by remember { mutableStateOf(false) }
     var showOverlay by remember { mutableStateOf(true) }
     var isPlaying by remember { mutableStateOf(true) }
+    var isLandscape by remember { mutableStateOf(false) }
     var playbackSpeed by remember { mutableFloatStateOf(1.0f) }
     var showSpeedMenu by remember { mutableStateOf(false) }
     var hudLabel by remember { mutableStateOf<String?>(null) }
@@ -82,7 +85,10 @@ fun MxPlayerScreen(
     }
 
     DisposableEffect(exoPlayer) {
-        onDispose { exoPlayer.release() }
+        onDispose {
+            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            exoPlayer.release()
+        }
     }
 
     Box(
@@ -199,6 +205,23 @@ fun MxPlayerScreen(
                             )
                         }
                     }
+                }
+                IconButton(
+                    onClick = {
+                        isLandscape = !isLandscape
+                        activity?.requestedOrientation = if (isLandscape) {
+                            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                        } else {
+                            ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                        }
+                        hudLabel = if (isLandscape) "Landscape" else "Portrait"
+                    }
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.ScreenRotation,
+                        contentDescription = "Rotate screen",
+                        tint = Color.White
+                    )
                 }
             }
 
