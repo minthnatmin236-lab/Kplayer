@@ -19,6 +19,8 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -28,7 +30,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -58,7 +60,8 @@ fun MxPlayerScreen(
     var isLocked by remember { mutableStateOf(false) }
     var showOverlay by remember { mutableStateOf(true) }
     var isPlaying by remember { mutableStateOf(true) }
-    var speedIndex by remember { mutableIntStateOf(2) }
+    var playbackSpeed by remember { mutableFloatStateOf(1.0f) }
+    var showSpeedMenu by remember { mutableStateOf(false) }
     var hudLabel by remember { mutableStateOf<String?>(null) }
     val speeds = remember { listOf(0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f) }
 
@@ -96,7 +99,8 @@ fun MxPlayerScreen(
                         if (isLocked) return@detectTapGestures
                         val seekForward = offset.x >= size.width / 2f
                         val delta = if (seekForward) 10_000L else -10_000L
-                        val target = (exoPlayer.currentPosition + delta).coerceAtLeast(0L)
+                        val target = (exoPlayer.currentPosition + delta)
+                            .coerceIn(0L, exoPlayer.duration.coerceAtLeast(0L))
                         exoPlayer.seekTo(target)
                         hudLabel = if (seekForward) "+10s" else "-10s"
                     }
@@ -171,15 +175,30 @@ fun MxPlayerScreen(
                     color = Color.White,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 8.dp)
                 )
-                TextButton(onClick = {
-                    speedIndex = (speedIndex + 1) % speeds.size
-                    val speed = speeds[speedIndex]
-                    exoPlayer.setPlaybackSpeed(speed)
-                    hudLabel = "${speed}x"
-                }) {
-                    Text("${speeds[speedIndex]}x", color = Color.White)
+                Box {
+                    TextButton(onClick = { showSpeedMenu = true }) {
+                        Text("${playbackSpeed}x", color = Color.White)
+                    }
+                    DropdownMenu(
+                        expanded = showSpeedMenu,
+                        onDismissRequest = { showSpeedMenu = false }
+                    ) {
+                        speeds.forEach { speed ->
+                            DropdownMenuItem(
+                                text = { Text("${speed}x") },
+                                onClick = {
+                                    playbackSpeed = speed
+                                    exoPlayer.setPlaybackSpeed(speed)
+                                    showSpeedMenu = false
+                                    hudLabel = "${speed}x"
+                                }
+                            )
+                        }
+                    }
                 }
             }
 
