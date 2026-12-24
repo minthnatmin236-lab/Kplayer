@@ -47,7 +47,6 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -209,7 +208,6 @@ fun MxPlayerScreen(
         )
 
         if (showOverlay && !isLocked) {
-            // Top bar (MX style)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -270,7 +268,6 @@ fun MxPlayerScreen(
                 }
             }
 
-            // Secondary MX-style quick bar
             Row(
                 modifier = Modifier
                     .align(Alignment.TopStart)
@@ -395,7 +392,6 @@ fun MxPlayerScreen(
                 }
             }
 
-            // Bottom bar (Seek + Lock + Prev/Play/Next + Aspect/PiP)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -461,41 +457,7 @@ fun MxPlayerScreen(
                             val target = (exoPlayer.currentPosition - 10_000L).coerceAtLeast(0L)
                             exoPlayer.seekTo(target)
                             currentPositionMs = target
-                        )
-            }
-        }
-
-        hudLabel?.let { label ->
-            Surface(
-                color = Color.Black.copy(alpha = 0.75f),
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 72.dp)
-            ) {
-                Text(
-                    text = label,
-                    color = Color.White,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                )
-            }
-        }
-
-        IconButton(
-            onClick = {
-                isLocked = !isLocked
-                hudLabel = if (isLocked) "Locked" else "Unlocked"
-            },
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .padding(12.dp)
-                .background(Color.Black.copy(alpha = 0.45f), shape = MaterialTheme.shapes.extraLarge)
-        ) {
-            Icon(
-                imageVector = if (isLocked) Icons.Default.Lock else Icons.Default.LockOpen,
-                contentDescription = "Lock",
-                tint = Color.White
-            )
-        }
-    }
-}
+                            hudLabel = "-10s"
+                        }
+                    ) {
+                        Icon(Icons.Default.SkipPrevious, contentDescription = "Previous", tint = Color.Wh
