@@ -460,4 +460,98 @@ fun MxPlayerScreen(
                             hudLabel = "-10s"
                         }
                     ) {
-                        Icon(Icons.Default.SkipPrevious, contentDescription = "Previous", tint = Color.Wh
+                        Icon(Icons.Default.SkipPrevious, contentDescription = "Previous", tint = Color.White)
+                    }
+
+                    IconButton(
+                        onClick = {
+                            isPlaying = !isPlaying
+                            exoPlayer.playWhenReady = isPlaying
+                        },
+                        modifier = Modifier.size(52.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                            contentDescription = if (isPlaying) "Pause" else "Play",
+                            tint = Color.White,
+                            modifier = Modifier.size(36.dp)
+                        )
+                    }
+
+                    IconButton(
+                        onClick = {
+                            val target = (exoPlayer.currentPosition + 10_000L)
+                                .coerceAtMost(exoPlayer.duration.coerceAtLeast(0L))
+                            exoPlayer.seekTo(target)
+                            currentPositionMs = target
+                            hudLabel = "+10s"
+                        }
+                    ) {
+                        Icon(Icons.Default.SkipNext, contentDescription = "Next", tint = Color.White)
+                    }
+
+                    Spacer(modifier = Modifier.weight(1f))
+
+                    IconButton(onClick = { hudLabel = "PiP" }) {
+                        Icon(Icons.Default.PictureInPictureAlt, contentDescription = "PiP", tint = Color.White)
+                    }
+                    IconButton(
+                        onClick = {
+                            resizeMode = if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT) {
+                                AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                            } else {
+                                AspectRatioFrameLayout.RESIZE_MODE_FIT
+                            }
+                            hudLabel = if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_ZOOM) "Zoom" else "Fit"
+                        }
+                    ) {
+                        Icon(Icons.Default.AspectRatio, contentDescription = "Resize", tint = Color.White)
+                    }
+                }
+            }
+        }
+
+        hudLabel?.let { label ->
+            Surface(
+                color = Color.Black.copy(alpha = 0.78f),
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 116.dp)
+            ) {
+                Text(
+                    text = label,
+                    color = Color.White,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+            }
+        }
+
+        if (isLocked) {
+            IconButton(
+                onClick = {
+                    isLocked = false
+                    hudLabel = "Unlocked"
+                },
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(16.dp)
+                    .background(Color.Black.copy(alpha = 0.55f), shape = CircleShape)
+            ) {
+                Icon(Icons.Default.Lock, contentDescription = "Unlock", tint = Color.White)
+            }
+        }
+    }
+}
+
+private fun formatPlayerTime(ms: Long): String {
+    val totalSec = (ms / 1000L).coerceAtLeast(0L)
+    val hours = totalSec / 3600L
+    val minutes = (totalSec % 3600L) / 60L
+    val seconds = totalSec % 60L
+    return if (hours > 0L) {
+        String.format("%d:%02d:%02d", hours, minutes, seconds)
+    } else {
+        String.format("%02d:%02d", minutes, seconds)
+    }
+}
